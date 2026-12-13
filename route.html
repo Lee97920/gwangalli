@@ -26,6 +26,7 @@ li.todo{border-style:dashed;color:#8a7f9e}
 .pin.g{background:#b9a45e}
 .tag{background:#fff;border:1px solid #283a76;border-radius:8px;padding:3px 8px;font:600 13px 'Noto Sans KR';color:#283a76;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .leaflet-control-attribution{font-size:9px}
+#save{position:fixed;top:24px;right:30px;background:#283a76;color:#fff;border:0;border-radius:999px;padding:9px 16px;font:600 14px 'Noto Sans KR';cursor:pointer}
 footer{padding:10px 34px;font-size:12px;color:#8a7f9e}
 </style>
 </head>
@@ -39,6 +40,7 @@ footer{padding:10px 34px;font-size:12px;color:#8a7f9e}
 <li class="todo"><i class="n">4</i><time>18:00</time><b>저녁 · 고깃집 (예약 후 확정)</b><span class="d">PC방~담비 사이</span></li>
 <li class="next"><i class="n">5</i><time>2차</time><b>담비 광안리점</b><span class="d">광안로61번길 8</span></li>
 </ol>
+<button id="save" type="button">이미지로 저장</button>
 <footer>거리는 두 지점 사이 직선거리입니다. 지도 © OpenStreetMap contributors</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -49,11 +51,15 @@ const P=[
  {n:5,name:'2차 담비',ll:[35.15471025,129.11931719],dir:'top',g:1}
 ];
 const map=L.map('map',{zoomControl:false,attributionControl:true,zoomSnap:.25});
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19}).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19,crossOrigin:true}).addTo(map);
 L.polyline([P[0].ll,P[1].ll,P[2].ll],{color:'#283a76',weight:5,opacity:.85}).addTo(map);
 L.polyline([P[2].ll,P[3].ll],{color:'#b9a45e',weight:5,dashArray:'10 10'}).addTo(map);
 P.forEach(p=>{L.marker(p.ll,{icon:L.divIcon({className:'',html:'<div class="pin'+(p.g?' g':'')+'">'+p.n+'</div>',iconSize:[30,30],iconAnchor:[15,15]})}).addTo(map).bindTooltip('<span class="tag">'+p.name+'</span>',{permanent:true,direction:p.dir,offset:p.dir==='left'?[-14,0]:p.dir==='right'?[14,0]:[0,-14],className:'',opacity:1})});
 map.fitBounds(L.latLngBounds(P.map(p=>p.ll)).pad(.25));
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+document.getElementById('save').onclick=async()=>{const b=document.getElementById('save');b.style.display='none';try{await document.fonts.ready;const c=await html2canvas(document.body,{useCORS:true,scale:2,backgroundColor:'#f8eff0',width:800,height:990});const a=document.createElement('a');a.download='광안리-동선-1226.png';a.href=c.toDataURL('image/png');a.click()}finally{b.style.display=''}};
 </script>
 </body>
 </html>
