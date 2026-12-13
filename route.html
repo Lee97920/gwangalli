@@ -37,29 +37,34 @@ footer{padding:10px 34px;font-size:12px;color:#8a7f9e}
 <li><i class="n">1</i><time>13:00</time><b>게스후 카페181</b><span class="d">광안해변로 181 15층</span></li>
 <li><i class="n">2</i><time>14:00</time><b>레드버튼 광안리점</b><span class="d">↑ 카페에서 약 900m</span></li>
 <li><i class="n">3</i><time>16:00</time><b>OXPC 광안리해수욕장점</b><span class="d">↑ 약 770m</span></li>
-<li class="todo"><i class="n">4</i><time>18:00</time><b>저녁 · 고깃집 (예약 후 확정)</b><span class="d">PC방~담비 사이</span></li>
-<li class="next"><i class="n">5</i><time>2차</time><b>담비 광안리점</b><span class="d">광안로61번길 8</span></li>
+<li id="dinnerRow" class="todo"><i class="n">4</i><time>18:00</time><b id="dinnerName">저녁 · 고깃집 (예약 후 확정)</b><span class="d" id="dinnerDist">PC방~담비 사이</span></li>
+<li class="next"><i class="n">5</i><time>2차</time><b>담비 광안리점</b><span class="d" id="dambiDist">광안로61번길 8</span></li>
 </ol>
 <button id="save" type="button">이미지로 저장</button>
 <footer>거리는 두 지점 사이 직선거리입니다. 지도 © OpenStreetMap contributors</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
+const DINNERS={sh:{name:'석화연',full:'석화연',ll:[35.15201244480797,129.11703631842192],ox:115,dm:365,dir:'right'},cp:{name:'초필살돼지구이',full:'초필살돼지구이 광안직영점',ll:[35.15124294163542,129.11589723316638],ox:165,dm:496,dir:'right'},gh:{name:'고하순',full:'고하순 광안점',ll:[35.15660545440968,129.1250205991745],ox:920,dm:560,dir:'top'}};
+const D=DINNERS[new URLSearchParams(location.search).get('dinner')];
 const P=[
  {n:1,name:'카페181',ll:[35.1507355,129.11590274],dir:'left'},
  {n:2,name:'레드버튼',ll:[35.15555863,129.1238215],dir:'right'},
  {n:3,name:'OX PC',ll:[35.15271169,129.11611083],dir:'left'},
  {n:5,name:'2차 담비',ll:[35.15471025,129.11931719],dir:'top',g:1}
 ];
+if(D){P.splice(3,0,{n:4,name:D.name,ll:D.ll,dir:D.dir});const r=document.getElementById('dinnerRow');r.className='';document.getElementById('dinnerName').textContent=D.full;document.getElementById('dinnerDist').textContent='↑ 약 '+D.ox+'m';document.getElementById('dambiDist').textContent='↑ 약 '+D.dm+'m'}
 const map=L.map('map',{zoomControl:false,attributionControl:true,zoomSnap:.25});
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19,crossOrigin:true}).addTo(map);
-L.polyline([P[0].ll,P[1].ll,P[2].ll],{color:'#283a76',weight:5,opacity:.85}).addTo(map);
-L.polyline([P[2].ll,P[3].ll],{color:'#b9a45e',weight:5,dashArray:'10 10'}).addTo(map);
+
+const main=P.filter(p=>!p.g).map(p=>p.ll),last=P[P.length-1].ll;
+window.LINES=[{pts:main,color:'#283a76',dash:[]},{pts:[main[main.length-1],last],color:'#b9a45e',dash:[10,10]}];
+LINES.forEach(l=>L.polyline(l.pts,{color:l.color,weight:5,opacity:.85,dashArray:l.dash.length?l.dash.join(' '):null}).addTo(map));
 P.forEach(p=>{L.marker(p.ll,{icon:L.divIcon({className:'',html:'<div class="pin'+(p.g?' g':'')+'">'+p.n+'</div>',iconSize:[30,30],iconAnchor:[15,15]})}).addTo(map).bindTooltip('<span class="tag">'+p.name+'</span>',{permanent:true,direction:p.dir,offset:p.dir==='left'?[-14,0]:p.dir==='right'?[14,0]:[0,-14],className:'',opacity:1})});
 map.fitBounds(L.latLngBounds(P.map(p=>p.ll)).pad(.25));
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script>
-const LINES=[{pts:[P[0].ll,P[1].ll,P[2].ll],color:'#283a76',dash:[]},{pts:[P[2].ll,P[3].ll],color:'#b9a45e',dash:[10,10]}];
+
 function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 document.getElementById('save').onclick=async()=>{const btn=document.getElementById('save');btn.style.display='none';try{
  await document.fonts.ready;
@@ -83,7 +88,7 @@ document.getElementById('save').onclick=async()=>{const btn=document.getElementB
  ctx.font="10px 'Noto Sans KR'";ctx.textAlign='right';ctx.textBaseline='alphabetic';const at='© OpenStreetMap contributors',aw=ctx.measureText(at).width+10;ctx.fillStyle='rgba(255,255,255,.8)';ctx.fillRect(m.right-aw,m.bottom-16,aw,16);ctx.fillStyle='#555';ctx.fillText(at,m.right-5,m.bottom-4);
  ctx.restore();
  ctx.strokeStyle='#e2d3db';ctx.lineWidth=1;rr(ctx,m.left+.5,m.top+.5,m.width-1,m.height-1,18);ctx.stroke();
- const a=document.createElement('a');a.download='광안리-동선-1226.png';a.href=c.toDataURL('image/png');a.click();
+ const a=document.createElement('a');a.download='광안리-동선-1226'+(D?'-'+D.name:'')+'.png';a.href=c.toDataURL('image/png');a.click();
 }finally{btn.style.display=''}};
 </script>
 </body>
