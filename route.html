@@ -13,7 +13,7 @@ header{padding:26px 34px 14px}
 header small{letter-spacing:.2em;font-size:13px;color:#b9a45e}
 header h1{font-family:Diphylleia,serif;font-weight:400;font-size:38px;margin-top:4px}
 header p{font-size:15px;color:#6b6390;margin-top:2px}
-#map{width:732px;height:520px;margin:0 34px;border-radius:18px;overflow:hidden;border:1px solid #e2d3db}
+#map{filter:saturate(.75);width:732px;height:520px;margin:0 34px;border-radius:18px;overflow:hidden;border:1px solid #e2d3db}
 ol{list-style:none;padding:16px 34px 0;display:grid;gap:8px}
 li{display:grid;grid-template-columns:34px 64px 1fr auto;align-items:center;background:#fff;border:1px solid #eadfe6;border-radius:12px;padding:9px 14px;font-size:16px}
 li b{font-weight:600}
@@ -39,7 +39,7 @@ footer{padding:10px 34px;font-size:12px;color:#8a7f9e}
 <li class="todo"><i class="n">4</i><time>18:00</time><b>저녁 · 고깃집 (예약 후 확정)</b><span class="d">PC방~담비 사이</span></li>
 <li class="next"><i class="n">5</i><time>2차</time><b>담비 광안리점</b><span class="d">광안로61번길 8</span></li>
 </ol>
-<footer>거리는 두 지점 사이 직선거리입니다. 지도 © OpenStreetMap contributors © CARTO</footer>
+<footer>거리는 두 지점 사이 직선거리입니다. 지도 © OpenStreetMap contributors</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 const P=[
@@ -49,7 +49,7 @@ const P=[
  {n:5,name:'2차 담비',ll:[35.15471025,129.11931719],dir:'top',g:1}
 ];
 const map=L.map('map',{zoomControl:false,attributionControl:true,zoomSnap:.25});
-L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap contributors © CARTO',subdomains:'abcd',maxZoom:19}).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19}).addTo(map);
 L.polyline([P[0].ll,P[1].ll,P[2].ll],{color:'#283a76',weight:5,opacity:.85}).addTo(map);
 L.polyline([P[2].ll,P[3].ll],{color:'#b9a45e',weight:5,dashArray:'10 10'}).addTo(map);
 P.forEach(p=>{L.marker(p.ll,{icon:L.divIcon({className:'',html:'<div class="pin'+(p.g?' g':'')+'">'+p.n+'</div>',iconSize:[30,30],iconAnchor:[15,15]})}).addTo(map).bindTooltip('<span class="tag">'+p.name+'</span>',{permanent:true,direction:p.dir,offset:p.dir==='left'?[-14,0]:p.dir==='right'?[14,0]:[0,-14],className:'',opacity:1})});
