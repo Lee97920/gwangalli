@@ -63,7 +63,7 @@ const LINES=[{pts:[P[0].ll,P[1].ll,P[2].ll],color:'#283a76',dash:[]},{pts:[P[2].
 function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 document.getElementById('save').onclick=async()=>{const btn=document.getElementById('save');btn.style.display='none';try{
  await document.fonts.ready;
- const c=await html2canvas(document.body,{useCORS:true,scale:2,backgroundColor:'#f8eff0',width:800,height:990,ignoreElements:el=>el.id==='map'});
+ const c=await html2canvas(document.body,{useCORS:true,scale:2,backgroundColor:'#f8eff0',width:800,height:990,onclone:d=>{d.getElementById('map').style.visibility='hidden'}});
  const ctx=c.getContext('2d');ctx.setTransform(2,0,0,2,0,0);
  const m=document.getElementById('map').getBoundingClientRect();
  ctx.save();rr(ctx,m.left,m.top,m.width,m.height,18);ctx.clip();
